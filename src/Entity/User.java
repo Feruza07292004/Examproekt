@@ -6,7 +6,7 @@ public class User {
     private String username ;
     private String password;
     private double balance = 50;
-    private ArrayList<String> historiy = new ArrayList<>();
+    private ArrayList<String> history = new ArrayList<>();
 
     public User(String username, String password) {
         this.username = username;
@@ -37,11 +37,11 @@ public class User {
         this.balance = balance;
     }
 
-    public ArrayList<String> getHistoriy() {
-        return historiy;
+    public ArrayList<String> getHistory() {
+        return history;
     }
 
-    public void setHistoriy(String historiy) {
-        this.historiy.add(historiy);
+    public void setHistoy(String history) {
+        this.history.add(history);
     }
 }

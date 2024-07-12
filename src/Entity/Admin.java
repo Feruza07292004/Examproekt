@@ -3,7 +3,7 @@ package Entity;
 public class Admin {
     private final String name = "admin";
     private final String password = "admin123";
-    private double balance ;
+    private double balance;
 
     public void setBalance(double balance) {
         this.balance = balance;

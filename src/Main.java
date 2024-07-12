@@ -9,8 +9,7 @@ public class Main {
     static Scanner strScanner = new Scanner(System.in);
     public static void main(String[] args) {
 
-<<<<<<< HEAD
-=======
+
     }
     public static void check(String msg){
         try {
@@ -28,6 +27,6 @@ public class Main {
             scanner.nextLine();
             check();
         }
->>>>>>> new-branch-name
+
     }
 }

@@ -1,6 +1,11 @@
 package service;
 
+import entity.User;
+
 public class UserService {
+    public static void signIn(){
+
+    }
     public static void checkRoom() {
     }
 

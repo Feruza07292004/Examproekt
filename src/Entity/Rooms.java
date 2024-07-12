@@ -6,7 +6,7 @@ public class Rooms {
     private int floor;
     private int room;
     private Status status;
-    private double price = 10;
+    private double price;
     private LocalDate from ;
     private LocalDate to ;
 

@@ -1,5 +1,4 @@
 import Entity.Hotel;
-import Entity.Rooms;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
@@ -8,7 +7,9 @@ public class Main {
     static Scanner scanner = new Scanner(System.in);
     static Scanner strScanner = new Scanner(System.in);
     public static void main(String[] args) {
-
+        Hotel hotel = new Hotel();
+        System.out.println(hotel.getRoom(9, 5));
+        hotel.showRooms();
     }
 
     public static void check(String msg){

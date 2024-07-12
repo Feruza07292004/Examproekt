@@ -6,14 +6,17 @@ public class Rooms {
     private int floor;
     private int room;
     private Status status;
+    private RoomType type;
     private double price;
     private LocalDate from ;
     private LocalDate to ;
 
 
-    public Rooms(int floor, int room) {
+    public Rooms(int floor, int room, double price, RoomType type) {
         this.floor = floor;
         this.room = room;
+        this.price = price;
+        this.type = type;
         status = Status.AVAILABLE;
     }
 
@@ -59,13 +62,14 @@ public class Rooms {
 
     @Override
     public String toString() {
-        return "Rooms{" +
+        return " Rooms{" +
                 "floor=" + floor +
                 ", room=" + room +
                 ", status=" + status +
+                ", type=" + type+
                 ", price=" + price +
                 ", from=" + from +
                 ", to=" + to +
-                '}';
+                "} | ";
     }
 }

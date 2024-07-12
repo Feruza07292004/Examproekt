@@ -1,8 +1,10 @@
-package Entity;
+package entity;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class Rooms {
+    private final String id = UUID.randomUUID().toString();
     private int floor;
     private int room;
     private Status status;

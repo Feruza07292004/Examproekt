@@ -1,6 +1,9 @@
-package Entity;
+package entity;
+
+import java.util.UUID;
 
 public class Hotel {
+    private final String id = UUID.randomUUID().toString();
     private Rooms[][] rooms;
 
     public Hotel() {

@@ -1,4 +1,4 @@
-package Service;
+package service;
 
 public class UserService {
     public static void checkRoom() {

@@ -1,10 +1,11 @@
-package Entity;
+package entity;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 
 public class User {
-
+    private final String id = UUID.randomUUID().toString();
     private String username ;
     private String password;
     private double balance = 50;
@@ -14,8 +15,6 @@ public class User {
         this.username = username;
         this.password = password;
     }
-
-
 
 
     public User() {}

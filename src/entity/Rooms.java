@@ -1,5 +1,8 @@
 package entity;
 
+import EnumClasses.RoomType;
+import EnumClasses.Status;
+
 import java.time.LocalDate;
 import java.util.UUID;
 

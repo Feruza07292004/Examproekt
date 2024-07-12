@@ -1,4 +1,4 @@
-package entity;
+package EnumClasses;
 
 public enum Status {
     BOOKED,

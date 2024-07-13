@@ -1,13 +1,13 @@
 package service;
 
-import static util.CurrentUser.*;
-import static util.Utils.*;
+import db.Database;
+import entity.Rooms;
 
 import java.time.LocalDate;
 
-import Enum.Status;
-import db.Database;
-import entity.Rooms;
+import static util.CurrentUser.getUser;
+import static util.Utils.getInt;
+import static util.Utils.getString;
 
 public class UserService {
     Database database = Database.getInstance();
@@ -15,7 +15,7 @@ public class UserService {
     public void service() {
         while (true) {
             switch (getInt("""
-
+                                        
                     0. Exit
                     1. Check room
                     2. Book room
@@ -31,11 +31,11 @@ public class UserService {
                     checkRoom();
                 }
                 case 2 -> {
+                    bookRoom();
                 }
                 case 3 -> {
                 }
                 case 4 -> {
-
                 }
                 case 5 -> {
                     showHistory();
@@ -66,34 +66,32 @@ public class UserService {
     public void bookRoom() {
         Rooms room = checkRoom();
         if (room != null) {
-            if (room.getStatus() == Status.RESERVED) {
-                System.out.println("Room is reserved");
-                return;
-            }
             LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
             LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
 
-            if (room.getFrom().isBefore(from) && room.getFrom().isBefore(to) ||
-                    room.getTo().isAfter(from) && room.getTo().isAfter(to)) {
+            if ((room.getTo() == null && room.getFrom()==null) ||  (room.getFrom().isBefore(from) && room.getFrom().isBefore(to)) ||
+                    (room.getTo().isAfter(from) && room.getTo().isAfter(to))) {
                 room.setFrom(from);
                 room.setTo(to);
-                room.setStatus(Status.RESERVED);
 
                 System.out.println("Reversed");
-            } else {
-                System.out.println("This room is reserved from " + room.getFrom() + " to: " + room.getTo());
+            }else{
+                System.out.println("This room is reserved from "+room.getFrom()+" to: "+room.getTo());
+
             }
+
         }
     }
 
     public void cancelBooking() {
+
     }
 
     public void showActiveBooking() {
     }
 
     public void showHistory() {
-        for (Rooms s : getUser().getHistory()) {
+        for (String s : getUser().getHistory()) {
             System.out.println(s);
         }
     }
@@ -101,7 +99,7 @@ public class UserService {
     public static void showBalance() {
         while (true) {
             switch (getInt("""
-
+                                        
                     0. Exit
                     1. Show balance
                     2. Deposite

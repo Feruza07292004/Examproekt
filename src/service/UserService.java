@@ -3,10 +3,10 @@ package service;
 import db.Database;
 import entity.Check;
 import entity.Rooms;
+import enums.CheckStatus;
 
 import java.time.LocalDate;
 
-import  enums.CheckStatus;
 import static util.CurrentUser.getUser;
 import static util.Utils.getInt;
 import static util.Utils.getString;
@@ -17,7 +17,6 @@ public class UserService {
     public void service() {
         while (true) {
             switch (getInt("""
-                                        
                     0. Exit
                     1. Check room
                     2. Book room
@@ -36,16 +35,16 @@ public class UserService {
                     bookRoom();
                 }
                 case 3 -> {
-                    cancelBooking();
+
                 }
                 case 4 -> {
 
                 }
                 case 5 -> {
-                    showHistory();
+
                 }
                 case 6 -> {
-                    showBalance();
+
                 }
             }
         }
@@ -78,8 +77,8 @@ public class UserService {
                 return;
             }
             for (Check check : database.checks) {
-                if(check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()){
-                    if((from.isAfter(check.getFrom()) || from.isAfter(check.getTo())) && (to.isBefore(check.getTo()) || to.isBefore(check.getFrom()))){
+                if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
+                    if ((from.isAfter(check.getFrom()) || from.isAfter(check.getTo())) && (to.isBefore(check.getTo()) || to.isBefore(check.getFrom()))) {
                         checkCheck = false;
                         break;
                     }
@@ -101,17 +100,17 @@ public class UserService {
         }
         String s = getString("Enter id");
         for (Check check : getUser().getHistory()) {
-            if(s.equals(check.getId())){
+            if (s.equals(check.getId())) {
                 if (check.getCheckStatus() != CheckStatus.CANCELED) {
                     System.out.println("Canceled");
                     check.setCheckStatus(CheckStatus.CANCELED);
                 }
             }
         }
-
     }
 
     public void showActiveBooking() {
+
     }
 
     public void showHistory() {
@@ -123,7 +122,6 @@ public class UserService {
     public static void showBalance() {
         while (true) {
             switch (getInt("""
-                                        
                     0. Exit
                     1. Show balance
                     2. Deposite
@@ -143,7 +141,6 @@ public class UserService {
                     getUser().setBalance(enterAmount + getUser().getBalance());
                 }
             }
-
         }
     }
 

@@ -1,8 +1,11 @@
 package entity;
 
+
 import enums.RoomType;
 
+import java.time.LocalDate;
 import java.util.UUID;
+
 
 public class Rooms {
     private final String id = UUID.randomUUID().toString();
@@ -11,6 +14,8 @@ public class Rooms {
     private RoomType type;
     private double price;
 
+    private LocalDate from;
+    private LocalDate to;
 
     public Rooms(int floor, int room, double price, RoomType type) {
         this.floor = floor;
@@ -35,6 +40,25 @@ public class Rooms {
         this.price = price;
     }
 
+    public LocalDate getFrom() {
+        return from;
+    }
+
+    public void setFrom(LocalDate from) {
+        this.from = from;
+    }
+
+    public LocalDate getTo() {
+        return to;
+    }
+
+    public void setTo(LocalDate to) {
+        this.to = to;
+    }
+
+    public String getId() {
+        return id;
+    }
 
     @Override
     public String toString() {

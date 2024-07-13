@@ -8,7 +8,6 @@ import static util.CurrentUser.*;
 import static util.Utils.*;
 
 public class AuthService {
-    Database database = Database.getInstance();
 
     public void service() {
         while (true) {
@@ -35,20 +34,22 @@ public class AuthService {
         boolean signIn = false;
         String email = getString("enter email");
         String password = getString("enter password");
-        for (User user : database.users) {
-            if (getUser().getEmail().equals(email) && user.getPassword().equals(password)) {
+        for (User user : Database.getInstance().users) {
+            if (user.getEmail().equals(email) && user.getPassword().equals(password)) {
                 System.out.println("sign in successfully!");
                 setUser(user);
                 signIn = true;
                 break;
             }
-
         }
 
         if (!signIn) {
             System.out.println("No user found!");
+            return;
         }
 
+        UserService userService = new UserService();
+        userService.service();
     }
 
     public void signUp() {
@@ -62,7 +63,6 @@ public class AuthService {
                 System.out.println("Invalid email format!");
                 System.out.println("\n");
                 continue;
-
             }
             break;
         }
@@ -73,7 +73,6 @@ public class AuthService {
             if (checkPassword(password)) {
                 System.out.println("Valid Password format!");
                 System.out.println("\n");
-
             } else {
                 System.out.println("Invalid Password format!");
                 System.out.println("\n");
@@ -91,14 +90,13 @@ public class AuthService {
 
         User user = new User(email, name, password);
 
-        database.users.add(user);
+        Database.getInstance().users.add(user);
 
         System.out.println("user created successfully!");
-
     }
 
-    public  Optional<User> getUserByEmail(String email) {
-        for (User user : database.users) {
+    public static Optional<User> getUserByEmail(String email) {
+        for (User user : Database.getInstance().users) {
             if (user.getEmail().equals(email)) {
                 return Optional.of(user);
             }

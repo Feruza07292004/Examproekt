@@ -3,14 +3,14 @@ package entity;
 import java.util.ArrayList;
 import java.util.UUID;
 
-
 public class User {
     private final String id = UUID.randomUUID().toString();
     private String email;
-    private String username ;
+    private String username;
     private String password;
     private double balance = 50;
     private ArrayList<Check> history = new ArrayList<>();
+
 
     public User(String email, String username, String password) {
         this.email = email;
@@ -18,7 +18,8 @@ public class User {
         this.password = password;
     }
 
-    public User() {}
+    public User() {
+    }
 
     public String getUsername() {
         return username;
@@ -44,6 +45,7 @@ public class User {
         this.history.add(check);
     }
 
+
     public String getId() {
         return id;
     }
@@ -51,8 +53,5 @@ public class User {
     public String getEmail() {
         return email;
     }
+
 }
-
-
-
-

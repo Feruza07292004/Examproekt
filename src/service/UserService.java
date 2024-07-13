@@ -1,99 +1,26 @@
 package service;
 
-import db.Database;
-import entity.Rooms;
 import entity.User;
-import static util.Utils.*;
-import static util.CurrentUser.*;
-import Enum.*;
 
 public class UserService {
-    Database database = Database.getInstance();
-    public void service(){
-        while (true){
-            switch (getInt("""
-                    
-                    0. Exit
-                    1. Check room
-                    2. Book room
-                    3. Cancel book
-                    4. Show active booking
-                    5. History
-                    6. Balance
-                    """)){
-                case 0 -> {
-                    return;
-                }
-                case 1 -> {checkRoom();}
-                case 2 -> {}
-                case 3 -> {}
-                case 4 -> {}
-                case 5 -> {showHistory();}
-                case 6 -> {showBalance();}
-            }
-        }
+    public static void signIn(){
+
+    }
+    public static void checkRoom() {
     }
 
-    public Rooms checkRoom() {
-        int floor = getInt("Enter floor");
-        if(floor < 0 || floor > 10){
-            System.out.println("Wrong choice");
-            return null;
-        }
-        int room = getInt("Enter room");
-        if(database.hotel.getRoomsInFloor(floor) < room || room < 0) {
-            System.out.println("Wrong choice");
-            return null;
-        }
-        Rooms hotelRoom = database.hotel.getRoom(floor, room);
-        System.out.println(hotelRoom);
-        return hotelRoom;
+    public static void bookRoom() {}
+
+    public static void cancelBooking() {
     }
 
-    public void bookRoom() {
-        Rooms room = checkRoom();
-        if (room != null) {
-            if(room.getStatus() == Status.RESERVED){
-                System.out.println("");
-            }
-        }
+    public static void showActiveBooking() {
     }
 
-    public void cancelBooking() {
-    }
-
-    public void showActiveBooking() {
-    }
-
-    public void showHistory() {
-        for (String s : getUser().getHistory()) {
-            System.out.println(s);
-        }
+    public static void showHistory() {
     }
 
     public static void showBalance() {
-        while (true){
-            switch (getInt("""
-                    
-                    0. Exit
-                    1. Show balance
-                    2. Deposite
-                    """)){
-                case 0 -> {
-                    return;
-                }
-                case 1 -> {System.out.println("Balance: " + getUser().getBalance());}
-                case 2 -> {
-                    double enterAmount = getInt("Enter amount");
-                    if(enterAmount < 0){
-                        System.out.println("wrong amount");
-                        return;
-                    }
-                    getUser().setBalance(enterAmount);
-                }
-            }
-
-        }
     }
 
 }

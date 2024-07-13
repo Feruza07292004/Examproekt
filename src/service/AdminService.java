@@ -1,18 +1,54 @@
 package service;
 
+import db.Database;
+import Enum.*;
+import entity.User;
+import util.CurrentUser;
+
+import java.util.List;
+
+
 public class AdminService {
-    public static void checkRooms() {
+   Database database = Database.getInstance();
+
+
+
+
+    public  void checkRooms(int floor, int room) {
+        if(database.hotel.getRoom(floor,room).getStatus().equals(Status.AVAILABLE)){
+            System.out.println("This room is available!");
+        }else if(database.hotel.getRoom(floor,room).getStatus().equals(Status.RESERVED)){
+            System.out.println("This room is booked from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+ database.hotel.getRoom(floor,room).getTo());
+        }
     }
 
-    public static void reserveRoom() {
+    public void reserveRoom(int floor,int room) {
+        if(database.hotel.getRoom(floor,room).getStatus().equals(Status.AVAILABLE)){
+            System.out.println("This room is not availabe from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+ database.hotel.getRoom(floor, room).getTo());
+
+
+
+
+            System.out.println("Please choose date: ");
+            database.hotel.getRoom(floor,room).setStatus(Status.RESERVED);
+        }
+
     }
 
-    public static void showActiveBooking() {
+    public void showActiveBooking() {
+        User user = new User();
+        CurrentUser currentUser=new CurrentUser();
+        List<String> activeBookings;
+
+
     }
 
-    public static void showHistory() {
+    public void showHistory() {
+
+
     }
 
-    public static void cancelReserve() {
+    public void cancelReserve() {
+
     }
 }

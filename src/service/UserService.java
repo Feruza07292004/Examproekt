@@ -1,11 +1,13 @@
 package service;
 
+import static util.CurrentUser.*;
+import static util.Utils.*;
+
+import java.time.LocalDate;
+
 import Enum.Status;
 import db.Database;
 import entity.Rooms;
-import entity.User;
-import static util.CurrentUser.*;
-import static util.Utils.*;
 
 public class UserService {
     Database database = Database.getInstance();
@@ -29,14 +31,11 @@ public class UserService {
                     checkRoom();
                 }
                 case 2 -> {
-                    bookRoom();
                 }
                 case 3 -> {
-                    cancelBooking();
-
                 }
                 case 4 -> {
-                    showActiveBooking();
+
                 }
                 case 5 -> {
                     showHistory();
@@ -71,33 +70,35 @@ public class UserService {
                 System.out.println("Room is reserved");
                 return;
             }
-            String from = getString("Enter from date");
-            String to = getString("Enter to date");
+            LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
+            LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
 
+            if (room.getFrom().isBefore(from) && room.getFrom().isBefore(to) ||
+                    room.getTo().isAfter(from) && room.getTo().isAfter(to)) {
+                room.setFrom(from);
+                room.setTo(to);
+                room.setStatus(Status.RESERVED);
+
+                System.out.println("Reversed");
+            } else {
+                System.out.println("This room is reserved from " + room.getFrom() + " to: " + room.getTo());
+            }
         }
     }
 
     public void cancelBooking() {
-
     }
 
     public void showActiveBooking() {
     }
 
     public void showHistory() {
-        User currentUser = getUser();
-        if (currentUser != null) {
-            System.out.println(currentUser.getHistory());
-        } else {
-            System.out.println("User not found");
-        }
-
-        if (currentUser.getHistory().isEmpty()) {
-            System.out.println("No history found");
+        for (Rooms s : getUser().getHistory()) {
+            System.out.println(s);
         }
     }
 
-    public void showBalance() {
+    public static void showBalance() {
         while (true) {
             switch (getInt("""
 
@@ -117,7 +118,7 @@ public class UserService {
                         System.out.println("wrong amount");
                         return;
                     }
-                    getUser().setBalance(enterAmount);
+                    getUser().setBalance(enterAmount + getUser().getBalance());
                 }
             }
 

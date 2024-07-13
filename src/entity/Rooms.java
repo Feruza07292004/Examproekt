@@ -65,6 +65,11 @@ public class Rooms {
         this.status = status;
     }
 
+    public  String getId() {
+        return id;
+    }
+
+
     @Override
     public String toString() {
         return " Rooms{" +

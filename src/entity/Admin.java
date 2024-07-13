@@ -1,5 +1,7 @@
 package entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class Admin {
@@ -8,6 +10,15 @@ public class Admin {
     private final String name = "admin";
     private final String password = "admin123";
     private double balance;
+    private List<String > adminHistory = new ArrayList<>();
+
+    public List<String> getAdminHistory() {
+        return adminHistory;
+    }
+
+    public void setAdminHistory(String s) {
+        this.adminHistory.add(s);
+    }
 
     public void setBalance(double balance) {
         this.balance = balance;

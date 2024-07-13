@@ -1,11 +1,9 @@
 package service;
 
-import Enum.Status;
 import db.Database;
 import entity.Rooms;
 
 import java.time.LocalDate;
-import java.util.TimerTask;
 
 import static util.CurrentUser.getUser;
 import static util.Utils.getInt;
@@ -33,6 +31,7 @@ public class UserService {
                     checkRoom();
                 }
                 case 2 -> {
+                    bookRoom();
                 }
                 case 3 -> {
                 }
@@ -67,28 +66,25 @@ public class UserService {
     public void bookRoom() {
         Rooms room = checkRoom();
         if (room != null) {
-            if (room.getStatus() == Status.RESERVED) {
-                System.out.println("Room is reserved");
-                return;
-            }
             LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
             LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
 
-            if (room.getFrom().isBefore(from) && room.getFrom().isBefore(to) ||
-                    room.getTo().isAfter(from) && room.getTo().isAfter(to)) {
+            if ((room.getTo() == null && room.getFrom()==null) ||  (room.getFrom().isBefore(from) && room.getFrom().isBefore(to)) ||
+                    (room.getTo().isAfter(from) && room.getTo().isAfter(to))) {
                 room.setFrom(from);
                 room.setTo(to);
-                room.setStatus(Status.RESERVED);
 
                 System.out.println("Reversed");
             }else{
                 System.out.println("This room is reserved from "+room.getFrom()+" to: "+room.getTo());
+
             }
 
         }
     }
 
     public void cancelBooking() {
+
     }
 
     public void showActiveBooking() {

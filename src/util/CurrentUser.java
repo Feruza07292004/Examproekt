@@ -3,13 +3,13 @@ package util;
 import entity.User;
 
 public class CurrentUser {
-    private User user;
+    private static User user;
 
-    public User getUser() {
+    public static User getUser() {
         return user;
     }
 
-    public void setUser(User user) {
-        this.user = user;
+    public static void setUser(User currentUser) {
+        user = currentUser;
     }
 }

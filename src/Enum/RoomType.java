@@ -1,4 +1,4 @@
-package entity;
+package Enum;
 
 public enum RoomType {
     STANDARD,

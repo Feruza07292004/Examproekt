@@ -1,5 +1,7 @@
 package entity;
 
+import Enum.RoomType;
+
 import java.util.UUID;
 
 public class Hotel {

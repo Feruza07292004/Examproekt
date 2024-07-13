@@ -1,13 +1,11 @@
 package service;
 
-import static util.CurrentUser.*;
-import static util.Utils.*;
-
-import java.util.Optional;
-import java.util.regex.Pattern;
-
 import db.Database;
 import entity.User;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import static util.CurrentUser.*;
+import static util.Utils.*;
 
 public class AuthService {
 
@@ -43,13 +41,15 @@ public class AuthService {
                 signIn = true;
                 break;
             }
-
         }
 
         if (!signIn) {
             System.out.println("No user found!");
+            return;
         }
 
+        UserService userService = new UserService();
+        userService.service();
     }
 
     public void signUp() {
@@ -63,7 +63,6 @@ public class AuthService {
                 System.out.println("Invalid email format!");
                 System.out.println("\n");
                 continue;
-
             }
             break;
         }
@@ -74,7 +73,6 @@ public class AuthService {
             if (checkPassword(password)) {
                 System.out.println("Valid Password format!");
                 System.out.println("\n");
-
             } else {
                 System.out.println("Invalid Password format!");
                 System.out.println("\n");
@@ -95,7 +93,6 @@ public class AuthService {
         Database.getInstance().users.add(user);
 
         System.out.println("user created successfully!");
-
     }
 
     public static Optional<User> getUserByEmail(String email) {

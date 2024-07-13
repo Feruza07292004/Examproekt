@@ -6,16 +6,17 @@ import java.util.UUID;
 
 public class User {
     private final String id = UUID.randomUUID().toString();
+    private String email;
     private String username ;
     private String password;
     private double balance = 50;
     private ArrayList<String> history = new ArrayList<>();
 
-    public User(String username, String password) {
+    public User(String email, String username, String password) {
+        this.email = email;
         this.username = username;
         this.password = password;
     }
-
 
     public User() {}
 

@@ -1,7 +1,9 @@
 package service;
 
 import db.Database;
+import entity.Check;
 import entity.Rooms;
+import enums.CheckStatus;
 
 import java.time.LocalDate;
 
@@ -15,7 +17,6 @@ public class UserService {
     public void service() {
         while (true) {
             switch (getInt("""
-                                        
                     0. Exit
                     1. Check room
                     2. Book room
@@ -34,14 +35,16 @@ public class UserService {
                     bookRoom();
                 }
                 case 3 -> {
+
                 }
                 case 4 -> {
+
                 }
                 case 5 -> {
-                    showHistory();
+
                 }
                 case 6 -> {
-                    showBalance();
+
                 }
             }
         }
@@ -64,34 +67,54 @@ public class UserService {
     }
 
     public void bookRoom() {
+        boolean checkCheck = true;
         Rooms room = checkRoom();
         if (room != null) {
             LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
             LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
-
-            if ((room.getTo() == null && room.getFrom()==null) ||  (room.getFrom().isBefore(from) && room.getFrom().isBefore(to)) ||
-                    (room.getTo().isAfter(from) && room.getTo().isAfter(to))) {
-                room.setFrom(from);
-                room.setTo(to);
-
-                System.out.println("Reversed");
-            }else{
-                System.out.println("This room is reserved from "+room.getFrom()+" to: "+room.getTo());
-
+            if (!from.isBefore(to)) {
+                System.out.println("Incorrect date");
+                return;
             }
-
+            for (Check check : database.checks) {
+                if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
+                    if ((from.isAfter(check.getFrom()) || from.isAfter(check.getTo())) && (to.isBefore(check.getTo()) || to.isBefore(check.getFrom()))) {
+                        checkCheck = false;
+                        break;
+                    }
+                }
+            }
+            if (checkCheck) {
+                Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
+                getUser().setHistoy(check);
+                database.checks.add(check);
+            } else {
+                System.out.println("The room is booked");
+            }
         }
     }
 
     public void cancelBooking() {
-
+        for (Check check : getUser().getHistory()) {
+            System.out.println(check);
+        }
+        String s = getString("Enter id");
+        for (Check check : getUser().getHistory()) {
+            if (s.equals(check.getId())) {
+                if (check.getCheckStatus() != CheckStatus.CANCELED) {
+                    System.out.println("Canceled");
+                    check.setCheckStatus(CheckStatus.CANCELED);
+                }
+            }
+        }
     }
 
     public void showActiveBooking() {
+
     }
 
     public void showHistory() {
-        for (String s : getUser().getHistory()) {
+        for (Check s : getUser().getHistory()) {
             System.out.println(s);
         }
     }
@@ -99,7 +122,6 @@ public class UserService {
     public static void showBalance() {
         while (true) {
             switch (getInt("""
-                                        
                     0. Exit
                     1. Show balance
                     2. Deposite
@@ -119,7 +141,6 @@ public class UserService {
                     getUser().setBalance(enterAmount + getUser().getBalance());
                 }
             }
-
         }
     }
 

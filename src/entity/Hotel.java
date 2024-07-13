@@ -1,6 +1,6 @@
 package entity;
 
-import Enum.RoomType;
+import enums.RoomType;
 
 import java.util.UUID;
 

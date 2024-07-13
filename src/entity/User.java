@@ -43,6 +43,14 @@ public class User {
     public void setHistoy(String history) {
         this.history.add(history);
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
 }
 
 

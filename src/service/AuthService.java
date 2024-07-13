@@ -1,4 +1,116 @@
 package service;
 
+import db.Database;
+import entity.User;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import static util.CurrentUser.*;
+import static util.Utils.*;
+
 public class AuthService {
+    Database database = Database.getInstance();
+
+    public void service() {
+        while (true) {
+            switch (getInt("""
+                    0 exit
+                    1 Sign in
+                    2 Sign up
+                    """)) {
+                case 0 -> {
+                    System.out.println("bye bye");
+                    return;
+                }
+                case 1 -> {
+                    signIn();
+                }
+                case 2 -> {
+                    signUp();
+                }
+            }
+        }
+    }
+
+    public void signIn() {
+        boolean signIn = false;
+        String email = getString("enter email");
+        String password = getString("enter password");
+        for (User user : database.users) {
+            if (getUser().getEmail().equals(email) && user.getPassword().equals(password)) {
+                System.out.println("sign in successfully!");
+                setUser(user);
+                signIn = true;
+                break;
+            }
+
+        }
+
+        if (!signIn) {
+            System.out.println("No user found!");
+        }
+
+    }
+
+    public void signUp() {
+        String email;
+        while (true) {
+            email = getString("enter email");
+            if (checkEmail(email)) {
+                System.out.println("Valid email format!");
+                System.out.println("\n");
+            } else {
+                System.out.println("Invalid email format!");
+                System.out.println("\n");
+                continue;
+
+            }
+            break;
+        }
+
+        String password;
+        while (true) {
+            password = getString("enter password");
+            if (checkPassword(password)) {
+                System.out.println("Valid Password format!");
+                System.out.println("\n");
+
+            } else {
+                System.out.println("Invalid Password format!");
+                System.out.println("\n");
+                continue;
+            }
+            break;
+        }
+
+        String name = getString("enter name");
+
+        if (getUserByEmail(email).isPresent()) {
+            System.out.println("this email already registered, please sign in!");
+            return;
+        }
+
+        User user = new User(email, name, password);
+
+        database.users.add(user);
+
+        System.out.println("user created successfully!");
+
+    }
+
+    public  Optional<User> getUserByEmail(String email) {
+        for (User user : database.users) {
+            if (user.getEmail().equals(email)) {
+                return Optional.of(user);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public boolean checkEmail(String email) {
+        return Pattern.matches("([^\\d])(\\w{1,})(@)(\\p{Lower}{1,})(\\.)(\\p{Lower}{2,6})", email);
+    }
+
+    public boolean checkPassword(String password) {
+        return password.length() > 3;
+    }
 }

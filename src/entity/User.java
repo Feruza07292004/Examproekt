@@ -10,6 +10,7 @@ public class User {
     private String password;
     private double balance = 50;
     private ArrayList<Rooms> history = new ArrayList<>();
+    private ArrayList<Rooms> rooms = new ArrayList<>();
 
     public User(String email, String username, String password) {
         this.email = email;
@@ -51,4 +52,17 @@ public class User {
     public String getEmail() {
         return email;
     }
+
+    public void setHistory(ArrayList<Rooms> history) {
+        this.history = history;
+    }
+
+    public ArrayList<Rooms> getRooms() {
+        return rooms;
+    }
+
+    public void setRooms(ArrayList<Rooms> rooms) {
+        this.rooms = rooms;
+    }
+
 }

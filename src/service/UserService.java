@@ -7,6 +7,8 @@ import static util.Utils.*;
 import static util.CurrentUser.*;
 import Enum.*;
 
+import java.time.LocalDate;
+
 public class UserService {
     Database database = Database.getInstance();
     public void service(){
@@ -54,8 +56,12 @@ public class UserService {
         Rooms room = checkRoom();
         if (room != null) {
             if(room.getStatus() == Status.RESERVED){
-                System.out.println("");
+                System.out.println("Room is reserved");
+                return;
             }
+            String from = getString("Enter from date");
+            String to = getString("Enter to date");
+
         }
     }
 

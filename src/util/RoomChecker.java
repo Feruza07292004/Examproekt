@@ -1,11 +1,10 @@
-package src.util;
+package util;
 
 import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
 import db.Database;
-import entity.RoomStatus;
 import entity.Rooms;
 
 public class RoomChecker {

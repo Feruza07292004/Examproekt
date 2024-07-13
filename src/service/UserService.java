@@ -1,11 +1,9 @@
 package service;
 
 import db.Database;
-import entity.Rooms;
 import entity.User;
 import static util.Utils.*;
 import static util.CurrentUser.*;
-import Enum.*;
 
 public class UserService {
     Database database = Database.getInstance();
@@ -21,42 +19,21 @@ public class UserService {
                     5. History
                     6. Balance
                     """)){
-                case 0 -> {
-                    return;
-                }
-                case 1 -> {checkRoom();}
+                case 0 -> {}
+                case 1 -> {}
                 case 2 -> {}
                 case 3 -> {}
                 case 4 -> {}
-                case 5 -> {showHistory();}
-                case 6 -> {showBalance();}
+                case 5 -> {}
+                case 6 -> {}
             }
         }
     }
 
-    public Rooms checkRoom() {
-        int floor = getInt("Enter floor");
-        if(floor < 0 || floor > 10){
-            System.out.println("Wrong choice");
-            return null;
-        }
-        int room = getInt("Enter room");
-        if(database.hotel.getRoomsInFloor(floor) < room || room < 0) {
-            System.out.println("Wrong choice");
-            return null;
-        }
-        Rooms hotelRoom = database.hotel.getRoom(floor, room);
-        System.out.println(hotelRoom);
-        return hotelRoom;
+    public void checkRoom() {
     }
 
     public void bookRoom() {
-        Rooms room = checkRoom();
-        if (room != null) {
-            if(room.getStatus() == Status.RESERVED){
-                System.out.println("");
-            }
-        }
     }
 
     public void cancelBooking() {
@@ -66,9 +43,6 @@ public class UserService {
     }
 
     public void showHistory() {
-        for (String s : getUser().getHistory()) {
-            System.out.println(s);
-        }
     }
 
     public static void showBalance() {

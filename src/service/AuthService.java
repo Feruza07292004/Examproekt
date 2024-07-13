@@ -1,14 +1,15 @@
 package service;
 
-import db.Database;
-import entity.User;
-import java.util.Optional;
-import java.util.regex.Pattern;
 import static util.CurrentUser.*;
 import static util.Utils.*;
 
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import db.Database;
+import entity.User;
+
 public class AuthService {
-    Database database = Database.getInstance();
 
     public void service() {
         while (true) {
@@ -35,8 +36,8 @@ public class AuthService {
         boolean signIn = false;
         String email = getString("enter email");
         String password = getString("enter password");
-        for (User user : database.users) {
-            if (getUser().getEmail().equals(email) && user.getPassword().equals(password)) {
+        for (User user : Database.getInstance().users) {
+            if (user.getEmail().equals(email) && user.getPassword().equals(password)) {
                 System.out.println("sign in successfully!");
                 setUser(user);
                 signIn = true;
@@ -91,14 +92,14 @@ public class AuthService {
 
         User user = new User(email, name, password);
 
-        database.users.add(user);
+        Database.getInstance().users.add(user);
 
         System.out.println("user created successfully!");
 
     }
 
-    public  Optional<User> getUserByEmail(String email) {
-        for (User user : database.users) {
+    public static Optional<User> getUserByEmail(String email) {
+        for (User user : Database.getInstance().users) {
             if (user.getEmail().equals(email)) {
                 return Optional.of(user);
             }

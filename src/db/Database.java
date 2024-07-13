@@ -10,8 +10,9 @@ public class Database {
     public ArrayList<User> users = new ArrayList<>();
     public Hotel hotel = new Hotel();
     private static Database database;
-    public static Database getInstance(){
-        if(database == null){
+
+    public static Database getInstance() {
+        if (database == null) {
             database = new Database();
         }
         return database;

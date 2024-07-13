@@ -39,6 +39,9 @@ public class Hotel {
             }
         }
     }
+    public int getRoomsInFloor(int floor){
+        return rooms[floor].length;
+    }
 
     public void showRooms() {
         for (int i = 0; i < 10; i++) {

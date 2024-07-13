@@ -1,7 +1,6 @@
 package Enum;
 
 public enum Status {
-    BOOKED,
+    RESERVED,
     AVAILABLE,
-    UNAVAILABLE
 }

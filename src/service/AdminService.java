@@ -52,17 +52,19 @@ public class AdminService {
 
     public  void checkRooms() {
         int floor = getInt("Enter floor");
-        if(floor < 0 || floor > 10){
+        if (floor < 0 || floor > 10) {
             System.out.println("Wrong choice");
         }
         int room = getInt("Enter room");
-        if(database.hotel.getRoomsInFloor(floor) < room || room < 0) {
+        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
             System.out.println("Wrong choice");
         }
-        if(database.hotel.getRoom(floor,room).getStatus().equals(Status.AVAILABLE)){
-            System.out.println("This room is available!");
-        }else if(database.hotel.getRoom(floor,room).getStatus().equals(Status.RESERVED)){
-            System.out.println("This room is booked from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+ database.hotel.getRoom(floor,room).getTo());
+
+        if(database.hotel.getRoom(floor,room).getFrom()==null&&database.hotel.getRoom(floor,room).getTo()==null){
+            System.out.println("Room did not booked yet!");
+        }if(database.hotel.getRoom(floor,room).getFrom()!=null&&database.hotel.getRoom(floor,room).getTo()!=null)
+        {
+            System.out.println("Room is booked from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+database.hotel.getRoom(floor,room).getTo());
         }
     }
 
@@ -80,19 +82,10 @@ public class AdminService {
         String fromStr = getString("Enter from date (yyyy-MM-dd): ");
         String toStr= getString("Enter to date (yyyy-MM-dd): ");
 
-
-        if(database.hotel.getRoom(floor,room).getStatus().equals(Status.RESERVED)){
-            System.out.println("This room is not availabe from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+ database.hotel.getRoom(floor, room).getTo());
-
-        }else{
-            LocalDate from = LocalDate.parse(fromStr);
-            LocalDate to = LocalDate.parse(toStr);
+        LocalDate from = LocalDate.parse(fromStr);
+        LocalDate to = LocalDate.parse(toStr);
 
 
-            database.hotel.getRoom(floor,room).setStatus(Status.RESERVED);
-            database.hotel.getRoom(floor,room).setFrom(from);
-            database.hotel.getRoom(floor,room).setTo(to);
-        }
 
     }
 
@@ -106,10 +99,11 @@ public class AdminService {
 
     public void showHistory() {
         System.out.println("Which of User's history do you want to show ?");
-        //code..
         for (String s : getUser().getHistory()) {
             System.out.println(s);
         }
+
+
 
 
 

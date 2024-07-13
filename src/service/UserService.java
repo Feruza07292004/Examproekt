@@ -1,16 +1,15 @@
 package service;
 
 import db.Database;
-import entity.User;
-import static util.Utils.*;
 import static util.CurrentUser.*;
+import static util.Utils.*;
 
 public class UserService {
     Database database = Database.getInstance();
-    public void service(){
-        while (true){
+
+    public void service() {
+        while (true) {
             switch (getInt("""
-                    
                     0. Exit
                     1. Check room
                     2. Book room
@@ -18,14 +17,21 @@ public class UserService {
                     4. Show active booking
                     5. History
                     6. Balance
-                    """)){
-                case 0 -> {}
-                case 1 -> {}
-                case 2 -> {}
-                case 3 -> {}
-                case 4 -> {}
-                case 5 -> {}
-                case 6 -> {}
+                    """)) {
+                case 0 -> {
+                }
+                case 1 -> {
+                }
+                case 2 -> {
+                }
+                case 3 -> {
+                }
+                case 4 -> {
+                }
+                case 5 -> {
+                }
+                case 6 -> {
+                }
             }
         }
     }
@@ -46,20 +52,22 @@ public class UserService {
     }
 
     public static void showBalance() {
-        while (true){
+        while (true) {
             switch (getInt("""
-                    
+
                     0. Exit
                     1. Show balance
                     2. Deposite
-                    """)){
+                    """)) {
                 case 0 -> {
                     return;
                 }
-                case 1 -> {System.out.println("Balance: " + getUser().getBalance());}
+                case 1 -> {
+                    System.out.println("Balance: " + getUser().getBalance());
+                }
                 case 2 -> {
                     double enterAmount = getInt("Enter amount");
-                    if(enterAmount < 0){
+                    if (enterAmount < 0) {
                         System.out.println("wrong amount");
                         return;
                     }

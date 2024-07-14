@@ -55,7 +55,7 @@ public class AuthService {
             return;
         }
         if (getUser().getEmail().equals(database.users.get(0).getEmail())) {
-            adminService.servise();
+            adminService.service();
         } else {
             userService.service();
         }

@@ -1,7 +1,6 @@
 package service;
 
 import db.Database;
-import Enum.*;
 import entity.User;
 import util.CurrentUser;
 import entity.Rooms;
@@ -51,66 +50,24 @@ public class AdminService {
 
 
     public  void checkRooms() {
-        int floor = getInt("Enter floor");
-        if (floor < 0 || floor > 10) {
-            System.out.println("Wrong choice");
-        }
-        int room = getInt("Enter room");
-        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
-            System.out.println("Wrong choice");
-        }
 
-        if(database.hotel.getRoom(floor,room).getFrom()==null&&database.hotel.getRoom(floor,room).getTo()==null){
-            System.out.println("Room did not booked yet!");
-        }if(database.hotel.getRoom(floor,room).getFrom()!=null&&database.hotel.getRoom(floor,room).getTo()!=null)
-        {
-            System.out.println("Room is booked from "+ database.hotel.getRoom(floor,room).getFrom()+" to "+database.hotel.getRoom(floor,room).getTo());
-        }
     }
 
     public void reserveRoom() {
-        int floor = getInt("Enter floor");
-        if(floor < 0 || floor > 10){
-            System.out.println("Wrong choice");
-        }
-        int room = getInt("Enter room");
-        if(database.hotel.getRoomsInFloor(floor) < room || room < 0) {
-            System.out.println("Wrong choice");
-        }
-
-        System.out.println("Please choose date: ");
-        String fromStr = getString("Enter from date (yyyy-MM-dd): ");
-        String toStr= getString("Enter to date (yyyy-MM-dd): ");
-
-        LocalDate from = LocalDate.parse(fromStr);
-        LocalDate to = LocalDate.parse(toStr);
-
-
 
     }
 
     public void showActiveBooking() {
-        User user = new User();
-        CurrentUser currentUser=new CurrentUser();
-        List<String> activeBookings;
-
 
     }
 
     public void showHistory() {
-        System.out.println("Which of User's history do you want to show ?");
-        for (String s : getUser().getHistory()) {
-            System.out.println(s);
+
         }
 
 
-
-
-
-    }
-
-    public void cancelReserve() {
+    public void cancelReserve() {}
 
 
     }
-}
+

@@ -4,12 +4,13 @@ import db.Database;
 import entity.Check;
 import entity.Rooms;
 import enums.CheckStatus;
+import enums.RoomType;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 import static util.CurrentUser.getUser;
-import static util.Utils.getInt;
-import static util.Utils.getString;
+import static util.Utils.*;
 
 public class UserService {
     Database database = Database.getInstance();
@@ -35,16 +36,16 @@ public class UserService {
                     bookRoom();
                 }
                 case 3 -> {
-
+                    cancelBooking();
                 }
                 case 4 -> {
-
+                    showActiveBooking();
                 }
                 case 5 -> {
-
+                    showHistory();
                 }
                 case 6 -> {
-
+                    showBalance();
                 }
             }
         }
@@ -78,16 +79,40 @@ public class UserService {
             }
             for (Check check : database.checks) {
                 if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
-                    if ((from.isAfter(check.getFrom()) || from.isAfter(check.getTo())) && (to.isBefore(check.getTo()) || to.isBefore(check.getFrom()))) {
+                    if (!(to.isBefore(check.getFrom()) || from.isAfter(check.getTo()))) {
                         checkCheck = false;
                         break;
                     }
                 }
             }
             if (checkCheck) {
-                Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
-                getUser().setHistoy(check);
-                database.checks.add(check);
+                long days = ChronoUnit.DAYS.between(from, to);
+                chechBalance:
+                while (true) {
+                    double amount = days * room.getPrice();
+                    if (amount <= getUser().getBalance()) {
+                        Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
+                        getUser().setHistoy(check);
+                        getUser().setBalance(getUser().getBalance() - amount);
+                        database.users.get(0).setBalance(database.users.get(0).getBalance() + amount);
+                        database.checks.add(check);
+                        break;
+                    } else {
+                        switch (getInt("""
+                                Not enough funds
+                                Do you want to top up your account?
+                                0. No
+                                1. Yes""")) {
+                            case 0 -> {
+                                break chechBalance;
+                            }
+                            case 1 -> {
+                                System.out.println("Balance: " + getUser().getBalance() + ", total amount: " + amount);
+                                topUp();
+                            }
+                        }
+                    }
+                }
             } else {
                 System.out.println("The room is booked");
             }
@@ -101,7 +126,21 @@ public class UserService {
         String s = getString("Enter id");
         for (Check check : getUser().getHistory()) {
             if (s.equals(check.getId())) {
-                if (check.getCheckStatus() != CheckStatus.CANCELED) {
+                if (check.getCheckStatus() == CheckStatus.ACTIVE) {
+                    database.checks.remove(check);
+                    long days = ChronoUnit.DAYS.between(check.getFrom(), check.getTo());
+                    Rooms room = database.hotel.getRoom(check.getFloor(), check.getRoom());
+                    double price = room.getPrice();
+                    double result;
+                    if (room.getType().equals(RoomType.STANDARD)) {
+                        result = days * price * 0.05;
+                    } else if (room.getType().equals(RoomType.DELUXE)) {
+                        result = days * price * 0.1;
+                    } else {
+                        result = days * price * 0.2;
+                    }
+                    getUser().setBalance(result + getUser().getBalance());
+                    database.users.get(0).setBalance(database.users.get(0).getBalance()-result);
                     System.out.println("Canceled");
                     check.setCheckStatus(CheckStatus.CANCELED);
                 }
@@ -110,7 +149,10 @@ public class UserService {
     }
 
     public void showActiveBooking() {
-
+        for (Check check : getUser().getHistory()) {
+            if (check.getCheckStatus().equals(CheckStatus.ACTIVE))
+                System.out.println(check);
+        }
     }
 
     public void showHistory() {
@@ -133,15 +175,30 @@ public class UserService {
                     System.out.println("Balance: " + getUser().getBalance());
                 }
                 case 2 -> {
-                    double enterAmount = getInt("Enter amount");
-                    if (enterAmount < 0) {
-                        System.out.println("wrong amount");
-                        return;
-                    }
-                    getUser().setBalance(enterAmount + getUser().getBalance());
+                    topUp();
                 }
             }
         }
+    }
+
+    public static void topUp() {
+        double enterAmount = getDouble("Enter amount");
+        if (enterAmount < 0) {
+            System.out.println("wrong amount");
+            return;
+        }
+        getUser().setBalance(enterAmount + getUser().getBalance());
+    }
+
+    static UserService userService;
+
+    private UserService() {
+    }
+
+    public static UserService getInstance() {
+        if (userService == null)
+            userService = new UserService();
+        return userService;
     }
 
 }

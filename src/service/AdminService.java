@@ -1,19 +1,12 @@
 package service;
 
-import db.Database;
-import entity.Check;
-import entity.User;
-import enums.CheckStatus;
-import util.CurrentUser;
-import entity.Rooms;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Locale;
-
 import static util.CurrentUser.getUser;
 import static util.Utils.getInt;
-import static util.Utils.getString;
+
+import db.Database;
+import entity.Check;
+
+import enums.CheckStatus;
 
 
 public class AdminService {
@@ -64,7 +57,7 @@ public class AdminService {
         if(check.getCheckStatus()== CheckStatus.INACTIVE){
             System.out.println("This room is INACTIVE in this time! ");
         }if (check.getCheckStatus()== CheckStatus.ACTIVE) {
-            System.out.println("This room is ACTIVE, booked from "+database.hotel.getRoom(floor,room).getFrom()+" to "+database.hotel.getRoom(floor,room).getTo());
+            System.out.println("This room is ACTIVE, booked by user "+check.getUser()+" from "+check.getFrom()+" to "+check.getTo());
         }if(check.getCheckStatus()==CheckStatus.CANCELED){
             System.out.println("Booking for this room is CANCELLED");
         }
@@ -86,6 +79,18 @@ public class AdminService {
 
     public void cancelReserve() {}
 
+    static AdminService adminService ;
+    private AdminService() {}
 
+    public static AdminService getInstance() {
+        if(adminService == null){
+            adminService = new AdminService();
+        }
+        return adminService;
     }
+}
+
+
+
+
 

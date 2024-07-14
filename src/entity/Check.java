@@ -58,7 +58,7 @@ public class Check {
     public String toString() {
         return "Check{" +
                 "id='" + id + '\'' +
-                ", user=" + user +
+                ", user=" + user.getEmail() +
                 ", floor=" + floor +
                 ", room=" + room +
                 ", checkStatus=" + checkStatus +

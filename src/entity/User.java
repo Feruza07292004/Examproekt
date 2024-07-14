@@ -8,14 +8,21 @@ public class User {
     private String email;
     private String username;
     private String password;
-    private double balance = 50;
+    private double balance;
     private ArrayList<Check> history = new ArrayList<>();
 
 
+    public User(String email, String username, String password,double balance) {
+        this.email = email;
+        this.username = username;
+        this.password = password;
+        this.balance = 0;
+    }
     public User(String email, String username, String password) {
         this.email = email;
         this.username = username;
         this.password = password;
+        this.balance = 50;
     }
 
     public User() {
@@ -54,4 +61,14 @@ public class User {
         return email;
     }
 
+    @Override
+    public String toString() {
+        return "User{" +
+                "id='" + id + '\'' +
+                ", email='" + email + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                ", balance=" + balance +
+                '}';
+    }
 }

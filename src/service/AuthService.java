@@ -40,32 +40,50 @@ public class AuthService {
 
     public void signIn() {
         boolean signIn = false;
-        String email = getString("enter email");
-        String password = getString("enter password");
-        for (User user : Database.getInstance().users) {
-            if (user.getEmail().equals(email) && user.getPassword().equals(password)) {
-                System.out.println("sign in successfully!");
-                setUser(user);
-                signIn = true;
-                break;
+        String emailUsername = getString("Enter email/username");
+        String password = getString("Enter password");
+        int index = emailUsername.indexOf('@');
+        if(index >-1){
+            for (User user : Database.getInstance().users) {
+                if (user.getEmail().equals(emailUsername) && user.getPassword().equals(password)) {
+                    System.out.println("Sign in successfully!");
+                    setUser(user);
+                    signIn = true;
+                    break;
+                }
+            }
+            if (!signIn) {
+                System.out.println("No user found!");
+                return;
+            }
+        } else {
+            for (User user : Database.getInstance().users) {
+                if (user.getUsername().equals(emailUsername) && user.getPassword().equals(password)) {
+                    System.out.println("Sign in successfully!");
+                    setUser(user);
+                    signIn = true;
+                    break;
+                }
+            }
+            if (!signIn) {
+                System.out.println("No user found!");
+                return;
             }
         }
-        if (!signIn) {
-            System.out.println("No user found!");
-            return;
-        }
+
+
+
         if (getUser().getEmail().equals(database.users.get(0).getEmail())) {
             adminService.service();
         } else {
             userService.service();
         }
-
     }
 
     public void signUp() {
         String email;
         while (true) {
-            email = getString("enter email");
+            email = getString("Enter email");
             if (checkEmail(email)) {
                 System.out.println("Valid email format!");
                 break;
@@ -74,9 +92,21 @@ public class AuthService {
             }
         }
 
+        String username;
+        while (true){
+            username = getString("Enter username");
+            if (checkUserName(username)){
+                System.out.println("Valid Username format!");
+                break;
+            } else {
+                System.out.println("Invalid Username format!");
+            }
+        }
+
+
         String password;
         while (true) {
-            password = getString("enter password");
+            password = getString("Enter password");
             if (checkPassword(password)) {
                 System.out.println("Valid Password format!");
                 break;
@@ -85,18 +115,17 @@ public class AuthService {
             }
         }
 
-        String name = getString("enter name");
 
         if (getUserByEmail(email).isPresent()) {
-            System.out.println("this email already registered, please sign in!");
+            System.out.println("This email already registered, please sign in!");
             return;
         }
 
-        User user = new User(email, name, password);
+        User user = new User(email, username, password);
 
         Database.getInstance().users.add(user);
 
-        System.out.println("user created successfully!");
+        System.out.println("User created successfully!");
     }
 
     public static Optional<User> getUserByEmail(String email) {
@@ -114,5 +143,9 @@ public class AuthService {
 
     public boolean checkPassword(String password) {
         return password.length() > 3;
+    }
+
+    public boolean checkUserName(String username){
+        return username.length()>3;
     }
 }

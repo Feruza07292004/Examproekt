@@ -183,7 +183,7 @@ public class UserService {
 
     public static void topUp() {
         double enterAmount = getDouble("Enter amount");
-        if (enterAmount < 0) {
+        if (enterAmount <= 0) {
             System.out.println("wrong amount");
             return;
         }

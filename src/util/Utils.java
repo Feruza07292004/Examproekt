@@ -11,7 +11,7 @@ public interface Utils {
             System.out.println(msg);
             return scanner.nextInt();
         }catch (Exception e){
-            scanner.reset();
+            scanner.nextLine();
             return getInt(msg);
         }
     }static double getDouble(String msg) {
@@ -19,7 +19,7 @@ public interface Utils {
             System.out.println(msg);
             return scanner.nextDouble();
         }catch (Exception e){
-            scanner.reset();
+            scanner.nextLine();
             return getDouble(msg);
         }
     }

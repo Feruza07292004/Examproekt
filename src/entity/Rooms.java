@@ -60,6 +60,10 @@ public class Rooms {
         return id;
     }
 
+    public RoomType getType() {
+        return type;
+    }
+
     @Override
     public String toString() {
         return " Rooms{" +

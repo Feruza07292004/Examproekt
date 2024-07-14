@@ -32,9 +32,9 @@ public class Hotel {
                 } else if ((i == 0 && j == 3) || (i == 0 && j == 5) || (i == 3 && j == 6)
                         || (i == 2 && j == 0) || (i == 6 && j == 7) || (i == 5 && j == 4)
                         || (i == 9 && j == 4) || (i == 8 && j == 4)) {
-                    rooms[i][j] = new Rooms(i + 1, j + 1, 25, RoomType.DELUXE);
+                    rooms[i][j] = new Rooms(i + 1, j + 1, 30, RoomType.DELUXE);
                 } else {
-                    rooms[i][j] = new Rooms(i + 1, j + 1, 15, RoomType.STANDARD);
+                    rooms[i][j] = new Rooms(i + 1, j + 1, 10, RoomType.STANDARD);
                 }
             }
         }

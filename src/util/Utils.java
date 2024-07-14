@@ -14,6 +14,14 @@ public interface Utils {
             scanner.reset();
             return getInt(msg);
         }
+    }static double getDouble(String msg) {
+        try {
+            System.out.println(msg);
+            return scanner.nextDouble();
+        }catch (Exception e){
+            scanner.reset();
+            return getDouble(msg);
+        }
     }
     static String getString(String msg) {
         System.out.println(msg);

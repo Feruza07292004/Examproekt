@@ -8,6 +8,9 @@ import static util.CurrentUser.*;
 import static util.Utils.*;
 
 public class AuthService {
+    UserService userService = UserService.getInstance();
+    AdminService adminService = AdminService.getInstance();
+    Database database = Database.getInstance();
 
     public void service() {
         while (true) {
@@ -42,14 +45,17 @@ public class AuthService {
                 break;
             }
         }
-
         if (!signIn) {
             System.out.println("No user found!");
             return;
         }
+        if (getUser().getEmail().equals(database.users.get(0).getEmail())) {
+            adminService.service();
+        } else {
+            userService.service();
+        }
 
-        UserService userService = new UserService();
-        userService.service();
+
     }
 
     public void signUp() {
@@ -58,13 +64,10 @@ public class AuthService {
             email = getString("enter email");
             if (checkEmail(email)) {
                 System.out.println("Valid email format!");
-                System.out.println("\n");
+                break;
             } else {
                 System.out.println("Invalid email format!");
-                System.out.println("\n");
-                continue;
             }
-            break;
         }
 
         String password;
@@ -72,13 +75,10 @@ public class AuthService {
             password = getString("enter password");
             if (checkPassword(password)) {
                 System.out.println("Valid Password format!");
-                System.out.println("\n");
+                break;
             } else {
                 System.out.println("Invalid Password format!");
-                System.out.println("\n");
-                continue;
             }
-            break;
         }
 
         String name = getString("enter name");

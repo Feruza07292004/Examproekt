@@ -1,34 +1,33 @@
-// package util;
+package util;
 
-// import java.time.chrono.ChronoLocalDate;
-// import java.util.Date;
-// import java.util.Timer;
-// import java.util.TimerTask;
+import db.Database;
+import entity.Check;
+import enums.CheckStatus;
 
-// import db.Database;
-// import entity.Rooms;
+import java.time.LocalDate;
 
-// import static Enum.Status.*;
-// import static util.CurrentUser.*;
+public class RoomChecker implements Runnable {
+    private final Database database = Database.getInstance();
 
-// public class RoomChecker {
-// public void start() {
-// Timer timer = new Timer();
-// timer.schedule(new TimerTask() {
-// @Override
-// public void run() {
-// // checkRooms();
-// }
-// }, 0, 60000); // Проверка каждые 60 секунд
-// }
+    @Override
+    public void run() {
+        while (true) {
+            checkBookings();
+            try {
+                Thread.sleep(60 * 60 * 1000);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
-// // private void checkRooms() {
-// // ChronoLocalDate now = new ChronoLocalDate
-// // if (room.getStatus() == RESERVED && room.getFrom().isBefore(now) &&
-// room.getTo().isAfter(now)) {
-// // room.setStatus(AVAILABLE);
-// // getUser().getHistory().add(room);
-// // System.out.println("Комната теперь доступна и перенесена в историю.");
-// // }
-// // }
-// }
+    private void checkBookings() {
+        LocalDate today = LocalDate.now();
+        for (Check check : database.checks) {
+            if (check.getCheckStatus() == CheckStatus.ACTIVE && check.getTo().isBefore(today)) {
+                check.setCheckStatus(CheckStatus.INACTIVE);
+                System.out.println("Booking expired: " + check);
+            }
+        }
+    }
+}

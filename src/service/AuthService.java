@@ -2,6 +2,8 @@ package service;
 
 import db.Database;
 import entity.User;
+import util.RoomChecker;
+
 import java.util.Optional;
 import java.util.regex.Pattern;
 import static util.CurrentUser.*;
@@ -13,6 +15,9 @@ public class AuthService {
     Database database = Database.getInstance();
 
     public void service() {
+        Thread bookingCheckerThread = new Thread(new RoomChecker());
+        bookingCheckerThread.setDaemon(true);
+        bookingCheckerThread.start();
         while (true) {
             switch (getInt("""
                     0 exit
@@ -54,7 +59,6 @@ public class AuthService {
         } else {
             userService.service();
         }
-
 
     }
 

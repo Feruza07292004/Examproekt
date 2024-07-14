@@ -1,7 +1,9 @@
 package service;
 
 import db.Database;
+import entity.Check;
 import entity.User;
+import enums.CheckStatus;
 import util.CurrentUser;
 import entity.Rooms;
 
@@ -50,10 +52,26 @@ public class AdminService {
 
 
     public  void checkRooms() {
-
+        int floor = getInt("Enter floor");
+        if (floor < 0 || floor > 10) {
+            System.out.println("Wrong choice");
+        }
+        int room = getInt("Enter room");
+        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
+            System.out.println("Wrong choice");
+        }
+        Check check = new Check(getUser(),floor, room, database.hotel.getRoom(floor,room).getFrom(), database.hotel.getRoom(floor,room).getTo());
+        if(check.getCheckStatus()== CheckStatus.INACTIVE){
+            System.out.println("This room is INACTIVE in this time! ");
+        }if (check.getCheckStatus()== CheckStatus.ACTIVE) {
+            System.out.println("This room is ACTIVE, booked from "+database.hotel.getRoom(floor,room).getFrom()+" to "+database.hotel.getRoom(floor,room).getTo());
+        }if(check.getCheckStatus()==CheckStatus.CANCELED){
+            System.out.println("Booking for this room is CANCELLED");
+        }
     }
 
     public void reserveRoom() {
+
 
     }
 

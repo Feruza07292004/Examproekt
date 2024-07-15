@@ -1,21 +1,22 @@
 package service;
 
-import static util.CurrentUser.getUser;
-import static util.Utils.*;
 import db.Database;
 import entity.Check;
 import entity.Rooms;
-import enums.CheckStatus;
-import enums.RoomType;
-
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import entity.User;
+import enums.CheckStatus;
+
+import java.time.DateTimeException;
+import java.time.LocalDate;
+
+import static util.CurrentUser.getUser;
+import static util.Utils.getInt;
+import static util.Utils.getString;
 
 
 public class AdminService {
 
-    public void service(){
+    public void service() {
         while (true) {
             switch (getInt("""
                      0.Exit 
@@ -27,70 +28,76 @@ public class AdminService {
                      6.Balance
                      
                     """)) {
-                case 0->{
+                case 0 -> {
                     return;
-                }case 1->{
+                }
+                case 1 -> {
                     checkRooms();
-                }case 2->{
+                }
+                case 2 -> {
                     reserveRoom();
-                }case 3->{
+                }
+                case 3 -> {
                     showActiveBooking();
-                }case 4->{
+                }
+                case 4 -> {
+                    showHistoryLoop:
                     while (true) {
                         switch (getInt("""
-                                 0.Exit 
-                                 1.All
-                                 2.By user 
-                                 3.Between data
-                                 """)) {
-                            case 0->{
-                                return;
-                            }case 1->{
+                                0.Exit 
+                                1.All
+                                2.By user 
+                                3.Between data
+                                """)) {
+                            case 0 -> {
+                                break showHistoryLoop;
+                            }
+                            case 1 -> {
                                 showAllHistory();
-                            }case 2->{
+                            }
+                            case 2 -> {
                                 showByUserHistory();
-                            }case 3->{
+                            }
+                            case 3 -> {
                                 showHistoryBetweenData();
                             }
                         }
                     }
 
-                }case 5->{
+                }
+                case 5 -> {
                     cancelReserve();
-                }case 6->{
-                    System.out.println("Balance: "+ getUser().getBalance());
+                }
+                case 6 -> {
+                    System.out.println("Balance: " + getUser().getBalance());
                 }
 
             }
         }
     }
-   Database database = Database.getInstance();
+
+    Database database = Database.getInstance();
 
 
-
-
-    public  void checkRooms() {
+    public Rooms checkRooms() {
         int floor = getInt("Enter floor");
         if (floor < 0 || floor > 10) {
             System.out.println("Wrong choice");
+            return null;
         }
         int room = getInt("Enter room");
         if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
             System.out.println("Wrong choice");
+            return null;
         }
-        Check check = new Check(getUser(),floor, room, database.hotel.getRoom(floor,room).getFrom(), database.hotel.getRoom(floor,room).getTo());
-        if(check.getCheckStatus()== CheckStatus.INACTIVE){
-            System.out.println("This room is INACTIVE in this time! ");
-        }if (check.getCheckStatus()== CheckStatus.ACTIVE) {
-            System.out.println("This room is ACTIVE, booked by user "+check.getUser()+" from "+check.getFrom()+" to "+check.getTo());
-        }if(check.getCheckStatus()==CheckStatus.CANCELED){
-            System.out.println("Booking for this room is CANCELLED");
-        }
+        Rooms hotelRoom = database.hotel.getRoom(floor, room);
+        System.out.println(hotelRoom);
+        return hotelRoom;
     }
 
     public void reserveRoom() {
         boolean checkCheck = true;
-        Rooms room = checkRoom();
+        Rooms room = checkRooms();
         if (room != null) {
             LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
             LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
@@ -107,71 +114,92 @@ public class AdminService {
                 }
             }
             if (checkCheck) {
-                long days = ChronoUnit.DAYS.between(from, to);
-                chechBalance:
-                while (true) {
-                    double amount = days * room.getPrice();
-                    if (amount <= getUser().getBalance()) {
-                        Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
-                        getUser().setHistoy(check);
-                        getUser().setBalance(getUser().getBalance() - amount);
-                        database.users.get(0).setBalance(database.users.get(0).getBalance() + amount);
-                        database.checks.add(check);
-                        break;
-                    } else {
-                        switch (getInt("""
-                                Not enough funds
-                                Do you want to top up your account?
-                                0. No
-                                1. Yes""")) {
-                            case 0 -> {
-                                break chechBalance;
-                            }
-                            case 1 -> {
-                                System.out.println("Balance: " + getUser().getBalance() + ", total amount: " + amount);
-                                topUp();
-                            }
-                        }
-                    }
-                }
+                Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
+                getUser().setHistoy(check);
+                database.checks.add(check);
+                System.out.println("Sucssesfully");
             } else {
                 System.out.println("The room is booked");
             }
         }
-
-
     }
 
     public void showActiveBooking() {
-        System.out.println(database.users);
-        String id=getString("Enter user's ID: ");
-        for (Check check : getUser().getHistory()) {
-            if (check.getCheckStatus().equals(CheckStatus.ACTIVE))
-                System.out.println(check);
+        boolean checkUser = false;
+        for (User user : database.users) {
+            System.out.println(user.getEmail() + ", username: " + user.getUsername());
         }
+        String name = getString("Enter username");
+        for (User user : database.users) {
+            if (user.getUsername().equals(name)) {
+                for (Check check : user.getHistory()) {
+                    if (check.getCheckStatus().equals(CheckStatus.ACTIVE))
+                        System.out.println(check);
+                }
+                checkUser = true;
+                break;
+            }
+        }
+        if (!checkUser) {
+            System.out.println("User not found");
+        }
+
     }
 
-    public void showAllHistory(){
-        for (User user :database.users){
-            System.out.println(user.getHistory());
+    public void showAllHistory() {
+        for (User user : database.users) {
+            for (Check check : user.getHistory()) {
+                System.out.println(check);
+            }
         }
     }
 
     public void showByUserHistory() {
-        System.out.println(database.users);
-        String id=getString("Enter user's ID: ");
-        for (Check check : getUser().getHistory()) {
-            System.out.println(check);
+        boolean checkUser = false;
+        for (User user : database.users) {
+            System.out.println(user.getEmail() + ", username: " + user.getUsername());
+        }
+        String name = getString("Enter username");
+        for (User user : database.users) {
+            if (user.getUsername().equals(name)) {
+                for (Check check : user.getHistory()) {
+                    System.out.println(check);
+                }
+                checkUser = true;
+                break;
+            }
+        }
+        if (!checkUser) {
+            System.out.println("User not found");
         }
     }
 
-    public void showHistoryBetweenData(){
-
+    public void showHistoryBetweenData() {
+        boolean b = false;
+        try {
+            LocalDate from = LocalDate.parse(getString("Enter from date:   yyyy-MM-dd"));
+            LocalDate to = LocalDate.parse(getString("Enter from date:   yyyy-MM-dd"));
+            if(from.isAfter(to)){
+                System.out.println("Wrong date");
+                return;
+            }
+            for (Check check : database.checks) {
+                if ((check.getFrom().equals(from) || check.getTo().equals(to)) ||
+                        (!check.getTo().isBefore(from) && !check.getFrom().isAfter(to))) {
+                    System.out.println(check);
+                    b = true;
+                }
+            }
+            if(!b){
+                System.out.println("No bookings ");
+            }
+        } catch (DateTimeException e) {
+            System.out.println("Wrong date format");
+        }
     }
 
 
-
-    public void cancelReserve() {////////
+    public void cancelReserve() {
         for (Check check : getUser().getHistory()) {
             System.out.println(check);
         }
@@ -180,19 +208,6 @@ public class AdminService {
             if (s.equals(check.getId())) {
                 if (check.getCheckStatus() == CheckStatus.ACTIVE) {
                     database.checks.remove(check);
-                    long days = ChronoUnit.DAYS.between(check.getFrom(), check.getTo());
-                    Rooms room = database.hotel.getRoom(check.getFloor(), check.getRoom());
-                    double price = room.getPrice();
-                    double result;
-                    if (room.getType().equals(RoomType.STANDARD)) {
-                        result = days * price * 0.05;
-                    } else if (room.getType().equals(RoomType.DELUXE)) {
-                        result = days * price * 0.1;
-                    } else {
-                        result = days * price * 0.2;
-                    }
-                    getUser().setBalance(result + getUser().getBalance());
-                    database.users.get(0).setBalance(database.users.get(0).getBalance()-result);
                     System.out.println("Canceled");
                     check.setCheckStatus(CheckStatus.CANCELED);
                 }
@@ -201,39 +216,13 @@ public class AdminService {
 
     }
 
+    static AdminService adminService;
 
-    public static void topUp() {////////
-        double enterAmount = getDouble("Enter amount");
-        if (enterAmount < 0) {
-            System.out.println("wrong amount");
-            return;
-        }
-        getUser().setBalance(enterAmount + getUser().getBalance());
+    private AdminService() {
     }
-
-
-
-    public Rooms checkRoom() {
-        int floor = getInt("Enter floor");
-        if (floor < 0 || floor > 10) {
-            System.out.println("Wrong choice");
-            return null;
-        }
-        int room = getInt("Enter room");
-        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
-            System.out.println("Wrong choice");
-            return null;
-        }
-        Rooms hotelRoom = database.hotel.getRoom(floor, room);
-        System.out.println(hotelRoom);
-        return hotelRoom;
-    }
-
-    static AdminService adminService ;
-    private AdminService() {}
 
     public static AdminService getInstance() {
-        if(adminService == null){
+        if (adminService == null) {
             adminService = new AdminService();
         }
         return adminService;

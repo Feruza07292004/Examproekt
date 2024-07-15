@@ -96,6 +96,7 @@ public class UserService {
                         getUser().setBalance(getUser().getBalance() - amount);
                         database.users.get(0).setBalance(database.users.get(0).getBalance() + amount);
                         database.checks.add(check);
+                        System.out.println("Sucssesfully");
                         break;
                     } else {
                         switch (getInt("""

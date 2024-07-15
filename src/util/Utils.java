@@ -14,7 +14,9 @@ public interface Utils {
             scanner.nextLine();
             return getInt(msg);
         }
-    }static double getDouble(String msg) {
+    }
+
+    static double getDouble(String msg) {
         try {
             System.out.println(msg);
             return scanner.nextDouble();

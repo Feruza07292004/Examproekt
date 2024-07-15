@@ -34,7 +34,12 @@ public class AdminService {
                     return;
                 }
                 case 1 -> {
-                    checkRooms();
+                    Rooms room = checkRooms();
+                    for (Check check : database.checks) {
+                        if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
+                            System.out.println(check);
+                        }
+                    }
                 }
                 case 2 -> {
                     reserveRoom();
@@ -78,15 +83,14 @@ public class AdminService {
         }
     }
 
-
     public Rooms checkRooms() {
         int floor = getInt("Enter floor");
-        if (floor < 0 || floor > 10) {
+        if (!(floor > 0 && floor < 11)) {
             System.out.println("Wrong choice");
             return null;
         }
         int room = getInt("Enter room");
-        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
+        if (!(room <= database.hotel.getRoomsInFloor(floor) && room > 0)) {
             System.out.println("Wrong choice");
             return null;
         }
@@ -99,27 +103,33 @@ public class AdminService {
         boolean checkCheck = true;
         Rooms room = checkRooms();
         if (room != null) {
-            LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
-            LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
-            if (!from.isBefore(to)) {
-                System.out.println("Incorrect date");
-                return;
-            }
-            for (Check check : database.checks) {
-                if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
-                    if (!(to.isBefore(check.getFrom()) || from.isAfter(check.getTo()))) {
-                        checkCheck = false;
-                        break;
+            try {
+
+
+                LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
+                LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
+                if (!from.isBefore(to)) {
+                    System.out.println("Incorrect date");
+                    return;
+                }
+                for (Check check : database.checks) {
+                    if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
+                        if (!(to.isBefore(check.getFrom()) || from.isAfter(check.getTo()))) {
+                            checkCheck = false;
+                            break;
+                        }
                     }
                 }
-            }
-            if (checkCheck) {
-                Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
-                getUser().setHistoy(check);
-                database.checks.add(check);
-                System.out.println("Sucssesfully");
-            } else {
-                System.out.println("The room is booked");
+                if (checkCheck) {
+                    Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
+                    getUser().setHistoy(check);
+                    database.checks.add(check);
+                    System.out.println("Sucssesfully");
+                } else {
+                    System.out.println("The room is booked");
+                }
+            } catch (DateTimeException e) {
+                System.out.println("Wrong date format");
             }
         }
     }
@@ -174,12 +184,12 @@ public class AdminService {
         }
     }
 
-    public void showHistoryBetweenData()  {
+    public void showHistoryBetweenData() {
         boolean b = false;
         try {
             LocalDate from = LocalDate.parse(getString("Enter from date:   yyyy-MM-dd"));
             LocalDate to = LocalDate.parse(getString("Enter from date:   yyyy-MM-dd"));
-            if(from.isAfter(to)){
+            if (from.isAfter(to)) {
                 System.out.println("Wrong date");
                 return;
             }
@@ -190,7 +200,7 @@ public class AdminService {
                     b = true;
                 }
             }
-            if(!b){
+            if (!b) {
                 System.out.println("No bookings ");
             }
         } catch (DateTimeException e) {
@@ -200,6 +210,10 @@ public class AdminService {
 
 
     public void cancelReserve() {
+        if (database.users.getFirst().getHistory().isEmpty()) {
+            System.out.println("There are no reservations yet");
+            return;
+        }
         for (Check check : getUser().getHistory()) {
             System.out.println(check);
         }

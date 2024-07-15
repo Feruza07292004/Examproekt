@@ -6,8 +6,10 @@ import entity.Rooms;
 import enums.CheckStatus;
 import enums.RoomType;
 
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.zip.DataFormatException;
 
 import static util.CurrentUser.getUser;
 import static util.Utils.*;
@@ -30,7 +32,12 @@ public class UserService {
                     return;
                 }
                 case 1 -> {
-                    checkRoom();
+                    Rooms room =  checkRoom();
+                    for (Check check : database.checks) {
+                        if(check.getFloor() == room.getFloor() && check.getRoom()==room.getRoom()){
+                            System.out.println(check);
+                        }
+                    }
                 }
                 case 2 -> {
                     bookRoom();
@@ -53,12 +60,12 @@ public class UserService {
 
     public Rooms checkRoom() {
         int floor = getInt("Enter floor");
-        if (floor < 0 || floor > 10) {
+        if (!(floor > 0 && floor < 11)) {
             System.out.println("Wrong choice");
             return null;
         }
         int room = getInt("Enter room");
-        if (database.hotel.getRoomsInFloor(floor) < room || room < 0) {
+        if (!(room <= database.hotel.getRoomsInFloor(floor) && room > 0)) {
             System.out.println("Wrong choice");
             return null;
         }
@@ -71,51 +78,56 @@ public class UserService {
         boolean checkCheck = true;
         Rooms room = checkRoom();
         if (room != null) {
-            LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
-            LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
-            if (!from.isBefore(to)) {
-                System.out.println("Incorrect date");
-                return;
-            }
-            for (Check check : database.checks) {
-                if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
-                    if (!(to.isBefore(check.getFrom()) || from.isAfter(check.getTo()))) {
-                        checkCheck = false;
-                        break;
-                    }
+            try {
+                LocalDate from = LocalDate.parse(getString("Enter from date , yyyy-MM-dd"));
+                LocalDate to = LocalDate.parse(getString("Enter to date , yyyy-MM-dd"));
+
+                if (!from.isBefore(to)) {
+                    System.out.println("Incorrect date");
+                    return;
                 }
-            }
-            if (checkCheck) {
-                long days = ChronoUnit.DAYS.between(from, to);
-                chechBalance:
-                while (true) {
-                    double amount = days * room.getPrice();
-                    if (amount <= getUser().getBalance()) {
-                        Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
-                        getUser().setHistoy(check);
-                        getUser().setBalance(getUser().getBalance() - amount);
-                        database.users.getFirst().setBalance(database.users.getFirst().getBalance() + amount);
-                        database.checks.add(check);
-                        System.out.println("Sucssesfully");
-                        break;
-                    } else {
-                        switch (getInt("""
-                                Not enough funds
-                                Do you want to top up your account?
-                                0. No
-                                1. Yes""")) {
-                            case 0 -> {
-                                break chechBalance;
-                            }
-                            case 1 -> {
-                                System.out.println("Balance: " + getUser().getBalance() + ", total amount: " + amount);
-                                topUp();
-                            }
+                for (Check check : database.checks) {
+                    if (check.getFloor() == room.getFloor() && check.getRoom() == room.getRoom()) {
+                        if (!(to.isBefore(check.getFrom()) || from.isAfter(check.getTo()))) {
+                            checkCheck = false;
+                            break;
                         }
                     }
                 }
-            } else {
-                System.out.println("The room is booked");
+                if (checkCheck) {
+                    long days = ChronoUnit.DAYS.between(from, to);
+                    chechBalance:
+                    while (true) {
+                        double amount = days * room.getPrice();
+                        if (amount <= getUser().getBalance()) {
+                            Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
+                            getUser().setHistoy(check);
+                            getUser().setBalance(getUser().getBalance() - amount);
+                            database.users.getFirst().setBalance(database.users.getFirst().getBalance() + amount);
+                            database.checks.add(check);
+                            System.out.println("Sucssesfully booked");
+                            break;
+                        } else {
+                            switch (getInt("""
+                                    Not enough funds
+                                    Do you want to top up your account?
+                                    0. No
+                                    1. Yes""")) {
+                                case 0 -> {
+                                    break chechBalance;
+                                }
+                                case 1 -> {
+                                    System.out.println("Balance: " + getUser().getBalance() + ", total amount: " + amount);
+                                    topUp();
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    System.out.println("The room is booked");
+                }
+            }catch (DateTimeException e){
+                System.out.println("Wrong date format");
             }
         }
     }

@@ -94,7 +94,7 @@ public class UserService {
                         Check check = new Check(getUser(), room.getFloor(), room.getRoom(), from, to);
                         getUser().setHistoy(check);
                         getUser().setBalance(getUser().getBalance() - amount);
-                        database.users.get(0).setBalance(database.users.get(0).getBalance() + amount);
+                        database.users.getFirst().setBalance(database.users.getFirst().getBalance() + amount);
                         database.checks.add(check);
                         System.out.println("Sucssesfully");
                         break;
@@ -131,10 +131,12 @@ public class UserService {
                     database.checks.remove(check);
                     long days = ChronoUnit.DAYS.between(check.getFrom(), check.getTo());
                     Rooms room = database.hotel.getRoom(check.getFloor(), check.getRoom());
-                    double price = room.getPrice();
-                    double result = days * price;
+
+                    double result = days * room.getPrice();
+
                     getUser().setBalance(getUser().getBalance() + result);
                     database.users.getFirst().setBalance(database.users.getFirst().getBalance() - result);
+
                     if (room.getType().equals(RoomType.STANDARD)) {
                         getUser().setBalance(getUser().getBalance() - result * 0.05);
                         database.users.getFirst().setBalance(database.users.getFirst().getBalance() + result * 0.05);
@@ -145,7 +147,6 @@ public class UserService {
                         getUser().setBalance(getUser().getBalance() - result * 0.2);
                         database.users.getFirst().setBalance(database.users.getFirst().getBalance() + result * 0.2);
                     }
-                    database.users.getFirst().setBalance(database.users.getFirst().getBalance() - result);
                     System.out.println("Canceled");
                     check.setCheckStatus(CheckStatus.CANCELED);
                 }

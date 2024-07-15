@@ -95,12 +95,8 @@ public class AuthService {
         String username;
         while (true){
             username = getString("Enter username");
-            if (checkUserName(username)){
-                System.out.println("Valid Username format!");
+            if (checkUserName(username))
                 break;
-            } else {
-                System.out.println("Invalid Username format!");
-            }
         }
 
 
@@ -146,6 +142,12 @@ public class AuthService {
     }
 
     public boolean checkUserName(String username){
-        return username.length()>3;
+        for (User user1 : database.users) {
+            if(user1.getUsername().equals(username)){
+                System.out.println("This username already exists");
+                return false;
+            }
+        }
+        return true;
     }
 }

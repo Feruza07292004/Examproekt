@@ -169,7 +169,7 @@ public class AdminService {
 
 
 
-    public void cancelReserve() {
+    public void cancelReserve() {////////
         for (Check check : getUser().getHistory()) {
             System.out.println(check);
         }
@@ -199,18 +199,8 @@ public class AdminService {
 
     }
 
-    static AdminService adminService ;
-    private AdminService() {}
 
-    public static AdminService getInstance() {
-        if(adminService == null){
-            adminService = new AdminService();
-        }
-        return adminService;
-    }
-
-
-    public static void topUp() {
+    public static void topUp() {////////
         double enterAmount = getDouble("Enter amount");
         if (enterAmount < 0) {
             System.out.println("wrong amount");
@@ -235,6 +225,16 @@ public class AdminService {
         Rooms hotelRoom = database.hotel.getRoom(floor, room);
         System.out.println(hotelRoom);
         return hotelRoom;
+    }
+
+    static AdminService adminService ;
+    private AdminService() {}
+
+    public static AdminService getInstance() {
+        if(adminService == null){
+            adminService = new AdminService();
+        }
+        return adminService;
     }
 }
 

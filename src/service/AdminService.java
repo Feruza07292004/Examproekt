@@ -16,6 +16,8 @@ import static util.Utils.getString;
 
 public class AdminService {
 
+    Database database = Database.getInstance();
+
     public void service() {
         while (true) {
             switch (getInt("""
@@ -75,8 +77,6 @@ public class AdminService {
             }
         }
     }
-
-    Database database = Database.getInstance();
 
 
     public Rooms checkRooms() {
@@ -174,7 +174,7 @@ public class AdminService {
         }
     }
 
-    public void showHistoryBetweenData() {
+    public void showHistoryBetweenData()  {
         boolean b = false;
         try {
             LocalDate from = LocalDate.parse(getString("Enter from date:   yyyy-MM-dd"));

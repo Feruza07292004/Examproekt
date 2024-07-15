@@ -132,16 +132,20 @@ public class UserService {
                     long days = ChronoUnit.DAYS.between(check.getFrom(), check.getTo());
                     Rooms room = database.hotel.getRoom(check.getFloor(), check.getRoom());
                     double price = room.getPrice();
-                    double result;
+                    double result = days * price;
+                    getUser().setBalance(getUser().getBalance() + result);
+                    database.users.getFirst().setBalance(database.users.getFirst().getBalance() - result);
                     if (room.getType().equals(RoomType.STANDARD)) {
-                        result = days * price * 0.05;
+                        getUser().setBalance(getUser().getBalance() - result * 0.05);
+                        database.users.getFirst().setBalance(database.users.getFirst().getBalance() + result * 0.05);
                     } else if (room.getType().equals(RoomType.DELUXE)) {
-                        result = days * price * 0.1;
+                        getUser().setBalance(getUser().getBalance() - result * 0.1);
+                        database.users.getFirst().setBalance(database.users.getFirst().getBalance() + result * 0.1);
                     } else {
-                        result = days * price * 0.2;
+                        getUser().setBalance(getUser().getBalance() - result * 0.2);
+                        database.users.getFirst().setBalance(database.users.getFirst().getBalance() + result * 0.2);
                     }
-                    getUser().setBalance(result + getUser().getBalance());
-                    database.users.get(0).setBalance(database.users.get(0).getBalance()-result);
+                    database.users.getFirst().setBalance(database.users.getFirst().getBalance() - result);
                     System.out.println("Canceled");
                     check.setCheckStatus(CheckStatus.CANCELED);
                 }

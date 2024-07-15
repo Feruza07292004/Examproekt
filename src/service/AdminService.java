@@ -57,6 +57,8 @@ public class AdminService {
 
                 }case 5->{
                     cancelReserve();
+                }case 6->{
+                    System.out.println("Balance: "+ getUser().getBalance());
                 }
 
             }
